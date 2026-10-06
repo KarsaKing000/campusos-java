@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: campusos-backend
+  datasource:
+    url: jdbc:h2:mem:campusos;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+  h2:
+    console:
+      enabled: false
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+campusos:
+  security:
+    jwt:
+      secret: ${CAMPUSOS_JWT_SECRET:Y2FtcHVzb3MtZGV2ZWxvcG1lbnQta2V5LWNoYW5nZS1tZS1iZWZvcmUtcHJvZA==}
+      expiration-seconds: ${CAMPUSOS_JWT_EXPIRATION_SECONDS:3600}
+
+server:
+  port: ${SERVER_PORT:8080}
