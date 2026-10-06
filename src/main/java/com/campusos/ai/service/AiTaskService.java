@@ -5,6 +5,8 @@ import com.campusos.ai.entity.AiTaskEntity;
 import com.campusos.ai.mapper.AiTaskMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,7 +28,14 @@ public class AiTaskService {
         task.ownerId = ownerId; task.taskType = normalizedType; task.inputText = inputText;
         task.status = "PENDING"; task.createdAt = LocalDateTime.now(); task.updatedAt = task.createdAt;
         mapper.insert(task);
-        dispatcher.dispatch(task.id);
+        Long taskId = task.id;
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() { dispatcher.dispatch(taskId); }
+            });
+        } else {
+            dispatcher.dispatch(taskId);
+        }
         return task;
     }
 

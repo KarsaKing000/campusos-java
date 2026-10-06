@@ -30,4 +30,9 @@ public class GlobalExceptionHandler {
                 .orElse("Request validation failed");
         return ResponseEntity.badRequest().body(new ApiError("VALIDATION_FAILED", message));
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiError> handleIllegalArgument(IllegalArgumentException exception) {
+        return ResponseEntity.badRequest().body(new ApiError("INVALID_REQUEST", exception.getMessage()));
+    }
 }
