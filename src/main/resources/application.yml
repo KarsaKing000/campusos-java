@@ -17,6 +17,26 @@ mybatis-plus:
     map-underscore-to-camel-case: true
 
 campusos:
+  storage:
+    provider: ${CAMPUSOS_STORAGE_PROVIDER:local}
+    local-root: ${CAMPUSOS_STORAGE_LOCAL_ROOT:.local-data/uploads}
+    minio:
+      endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+      access-key: ${MINIO_ACCESS_KEY:minioadmin}
+      secret-key: ${MINIO_SECRET_KEY:minioadmin}
+      bucket: ${MINIO_BUCKET:campusos}
+  search:
+    provider: ${CAMPUSOS_SEARCH_PROVIDER:database}
+    endpoint: ${ELASTICSEARCH_ENDPOINT:http://localhost:9200}
+    index: ${ELASTICSEARCH_INDEX:campusos-knowledge}
+  ai:
+    agent-researcher-url: ${AGENT_RESEARCHER_URL:}
+    max-concurrent-tasks: ${AI_MAX_CONCURRENT_TASKS:4}
+  rate-limit:
+    requests: ${AI_RATE_LIMIT_REQUESTS:20}
+    window-seconds: ${AI_RATE_LIMIT_WINDOW_SECONDS:60}
+  rabbitmq:
+    enabled: ${CAMPUSOS_RABBITMQ_ENABLED:false}
   security:
     jwt:
       secret: ${CAMPUSOS_JWT_SECRET:Y2FtcHVzb3MtZGV2ZWxvcG1lbnQta2V5LWNoYW5nZS1tZS1iZWZvcmUtcHJvZA==}
@@ -24,3 +44,6 @@ campusos:
 
 server:
   port: ${SERVER_PORT:8080}
+  tomcat:
+    threads:
+      max: ${SERVER_TOMCAT_MAX_THREADS:200}
