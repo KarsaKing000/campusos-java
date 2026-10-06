@@ -3,6 +3,7 @@ package com.campusos.config;
 import com.campusos.auth.service.CampusUserDetailsService;
 import com.campusos.auth.service.JwtService;
 import com.campusos.auth.web.JwtAuthenticationFilter;
+import com.campusos.infra.rate.AiRateLimitFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -39,7 +40,8 @@ public class SecurityConfig {
             HttpSecurity http,
             AuthenticationManager authenticationManager,
             JwtService jwtService,
-            CampusUserDetailsService userDetailsService
+            CampusUserDetailsService userDetailsService,
+            AiRateLimitFilter rateLimitFilter
     ) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -55,7 +57,8 @@ public class SecurityConfig {
                             response.getWriter().write("{\"code\":\"UNAUTHORIZED\",\"message\":\"Authentication required\"}");
                         }))
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService, userDetailsService),
-                        UsernamePasswordAuthenticationFilter.class);
+                        UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(rateLimitFilter, JwtAuthenticationFilter.class);
         return http.build();
     }
 }

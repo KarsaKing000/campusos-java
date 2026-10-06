@@ -4,6 +4,7 @@ import com.campusos.common.service.AuthenticatedUserService;
 import com.campusos.knowledge.dto.DocumentResponse;
 import com.campusos.knowledge.entity.KnowledgeDocumentEntity;
 import com.campusos.knowledge.service.KnowledgeService;
+import com.campusos.knowledge.service.DocumentProcessingService;
 import com.campusos.knowledge.storage.ObjectStorageService;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,15 +26,18 @@ public class KnowledgeFileController {
     private final KnowledgeService knowledgeService;
     private final AuthenticatedUserService authenticatedUserService;
     private final ObjectStorageService storageService;
+    private final DocumentProcessingService processingService;
     private final String storageProvider;
 
     public KnowledgeFileController(KnowledgeService knowledgeService,
                                    AuthenticatedUserService authenticatedUserService,
                                    ObjectStorageService storageService,
+                                   DocumentProcessingService processingService,
                                    @Value("${campusos.storage.provider:local}") String storageProvider) {
         this.knowledgeService = knowledgeService;
         this.authenticatedUserService = authenticatedUserService;
         this.storageService = storageService;
+        this.processingService = processingService;
         this.storageProvider = storageProvider;
     }
 
@@ -50,10 +54,16 @@ public class KnowledgeFileController {
             String content = extractText(file);
             KnowledgeDocumentEntity document = knowledgeService.createDocument(ownerId, title, content,
                     file.getOriginalFilename(), file.getContentType(), storageProvider + ":" + key);
+            if (!isText(file.getContentType())) processingService.process(document.id);
             return DocumentResponse.from(document);
         } catch (IOException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "file storage failed", exception);
         }
+    }
+
+    private boolean isText(String contentType) {
+        String type = contentType == null ? "" : contentType.toLowerCase();
+        return type.contains("text") || type.contains("markdown") || type.contains("json");
     }
 
     private String extractText(MultipartFile file) throws IOException {

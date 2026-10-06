@@ -97,3 +97,12 @@ CREATE TABLE IF NOT EXISTS ai_tasks (
     updated_at TIMESTAMP NOT NULL,
     INDEX idx_ai_task_owner_status (owner_id, status)
 );
+
+CREATE TABLE IF NOT EXISTS counter_events (
+    id BIGINT NOT NULL PRIMARY KEY,
+    owner_id BIGINT NOT NULL,
+    counter_name VARCHAR(80) NOT NULL,
+    delta_value BIGINT NOT NULL,
+    created_at TIMESTAMP NOT NULL,
+    INDEX idx_counter_owner_name (owner_id, counter_name)
+);

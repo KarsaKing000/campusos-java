@@ -53,6 +53,16 @@ public class KnowledgeService {
     }
 
     @Transactional
+    public void updateStatus(Long id, String status) {
+        KnowledgeDocumentEntity document = documentMapper.selectById(id);
+        if (document != null) {
+            document.status = status;
+            document.updatedAt = LocalDateTime.now();
+            documentMapper.updateById(document);
+        }
+    }
+
+    @Transactional
     public KnowledgeTagEntity createTag(Long ownerId, String name) {
         String normalized = name.trim().toLowerCase(Locale.ROOT);
         KnowledgeTagEntity existing = tagMapper.selectOne(Wrappers.<KnowledgeTagEntity>lambdaQuery()
