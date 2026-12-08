@@ -1,0 +1,8 @@
+.git
+.m2
+.home
+target
+.local-data
+server*.log
+.idea
+*.iml
