@@ -1,0 +1,9 @@
+target/
+.m2/
+.home/
+.idea/
+*.iml
+.env
+.env.*
+server*.log
+.local-data/
