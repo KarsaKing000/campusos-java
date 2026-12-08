@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: campusos-backend
+  datasource:
+    url: jdbc:h2:mem:campusos;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+  h2:
+    console:
+      enabled: false
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+campusos:
+  storage:
+    provider: ${CAMPUSOS_STORAGE_PROVIDER:local}
+    local-root: ${CAMPUSOS_STORAGE_LOCAL_ROOT:.local-data/uploads}
+    minio:
+      endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+      access-key: ${MINIO_ACCESS_KEY:}
+      secret-key: ${MINIO_SECRET_KEY:}
+      bucket: ${MINIO_BUCKET:campusos}
+  search:
+    provider: ${CAMPUSOS_SEARCH_PROVIDER:database}
+    endpoint: ${ELASTICSEARCH_ENDPOINT:http://localhost:9200}
+    index: ${ELASTICSEARCH_INDEX:campusos-knowledge}
+  ai:
+    agent-researcher-url: ${AGENT_RESEARCHER_URL:}
+    max-concurrent-tasks: ${AI_MAX_CONCURRENT_TASKS:4}
+  rate-limit:
+    requests: ${AI_RATE_LIMIT_REQUESTS:20}
+    window-seconds: ${AI_RATE_LIMIT_WINDOW_SECONDS:60}
+  rabbitmq:
+    enabled: ${CAMPUSOS_RABBITMQ_ENABLED:false}
+  security:
+    jwt:
+      secret: ${CAMPUSOS_JWT_SECRET}
+      expiration-seconds: ${CAMPUSOS_JWT_EXPIRATION_SECONDS:3600}
+
+server:
+  port: ${SERVER_PORT:8080}
+  tomcat:
+    threads:
+      max: ${SERVER_TOMCAT_MAX_THREADS:200}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true

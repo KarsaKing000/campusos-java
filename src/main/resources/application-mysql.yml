@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: ${CAMPUSOS_DB_URL:jdbc:mysql://localhost:3306/campusos?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${CAMPUSOS_DB_USERNAME:campusos}
+    password: ${CAMPUSOS_DB_PASSWORD:campusos}
+  h2:
+    console:
+      enabled: false

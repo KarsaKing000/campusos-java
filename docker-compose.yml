@@ -1,0 +1,106 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      CAMPUSOS_DB_URL: jdbc:mysql://mysql:3306/campusos?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      CAMPUSOS_DB_USERNAME: campusos
+      CAMPUSOS_DB_PASSWORD: ${CAMPUSOS_DB_PASSWORD:?Set CAMPUSOS_DB_PASSWORD}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_RABBITMQ_HOST: rabbitmq
+      CAMPUSOS_RABBITMQ_ENABLED: "true"
+      CAMPUSOS_STORAGE_PROVIDER: minio
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?Set MINIO_ACCESS_KEY}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?Set MINIO_SECRET_KEY}
+      ELASTICSEARCH_ENDPOINT: http://elasticsearch:9200
+      CAMPUSOS_JWT_SECRET: ${CAMPUSOS_JWT_SECRET:?Set CAMPUSOS_JWT_SECRET}
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: campusos
+      MYSQL_USER: campusos
+      MYSQL_PASSWORD: ${CAMPUSOS_DB_PASSWORD:?Set CAMPUSOS_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - campusos-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ucampusos", "-pcampusos"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - campusos-redis-data:/data
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: campusos
+      RABBITMQ_DEFAULT_PASS: campusos
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - campusos-rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?Set MINIO_SECRET_KEY}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - campusos-minio-data:/data
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.4
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    volumes:
+      - campusos-elasticsearch-data:/usr/share/elasticsearch/data
+
+volumes:
+  campusos-mysql-data:
+  campusos-redis-data:
+  campusos-rabbitmq-data:
+  campusos-minio-data:
+  campusos-elasticsearch-data:
