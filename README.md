@@ -1,6 +1,25 @@
 # CampusOS 后端
 
+[![CI](https://github.com/KarsaKing000/campusos-java/actions/workflows/ci.yml/badge.svg)](https://github.com/KarsaKing000/campusos-java/actions/workflows/ci.yml)
+
 CampusOS 是与 Agent Researcher 配套的 Java 后端项目，负责学生账户和产品 API。后续的 AI Worker 可以调用 Agent Researcher 的 HTTP/SSE API，不需要重复实现 Agent Researcher 的运行时。
+
+## 架构概览
+
+```mermaid
+flowchart LR
+  CLIENT["前端 / 客户端"] -->|"JWT Bearer"| API["Spring Boot API<br/>Controller 层"]
+  API --> SVC["Service 层<br/>业务规则 / 事务"]
+  SVC --> MAP["MyBatis-Plus Mapper"]
+  MAP --> DB[("MySQL 8.4<br/>本地开发: H2")]
+  SVC -->|"Cache Aside"| REDIS[("Redis<br/>缓存 + 限流计数")]
+  SVC -->|"AI 任务"| MQ["RabbitMQ<br/>campusos.ai.tasks"]
+  MQ --> WORKER["AiTaskWorker"]
+  WORKER -->|"SSE"| AGENT["Agent Researcher<br/>Python Agent API"]
+  SVC --> OSS[("MinIO / 本地存储<br/>知识文档")]
+```
+
+分层约束：Controller 只做参数校验和响应组装；Service 持有事务边界；Mapper 只暴露数据访问。AI 任务通过状态机（`PENDING → RUNNING → SUCCEEDED/FAILED`）持久化，RabbitMQ 不可用时退回进程内有界线程池。
 
 ## 基础里程碑
 
