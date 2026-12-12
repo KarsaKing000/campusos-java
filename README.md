@@ -1,65 +1,65 @@
-# CampusOS Backend
+# CampusOS 后端
 
-CampusOS is the Java backend project paired with Agent Researcher. It owns student accounts and product APIs; a later AI worker can call Agent Researcher's HTTP/SSE API instead of duplicating its agent runtime.
+CampusOS 是与 Agent Researcher 配套的 Java 后端项目，负责学生账户和产品 API。后续的 AI Worker 可以调用 Agent Researcher 的 HTTP/SSE API，不需要重复实现 Agent Researcher 的运行时。
 
-## Foundation milestone
+## 基础里程碑
 
-- T01: Java 17 target with Spring Boot 3
-- T02: Controller / Service / Mapper / Entity modules
-- T03: MySQL profile for integration and H2 for local development
-- T04: User schema with a unique normalized email
-- T05: Registration and login with BCrypt password hashing
-- T06: Stateless JWT authentication for protected APIs
+- T01：以 Java 17 为目标版本，使用 Spring Boot 3
+- T02：Controller / Service / Mapper / Entity 分层模块
+- T03：用于集成的 MySQL profile，以及用于本地开发的 H2
+- T04：用户表和规范化邮箱唯一约束
+- T05：使用 BCrypt 密码哈希的注册和登录
+- T06：受保护 API 的无状态 JWT 认证
 
-## Requirements
+## 环境要求
 
-- Java 17 or newer
-- Maven 3.9+
-- MySQL 8.4 for the MySQL profile (optional for local H2 development)
+- Java 17 或更高版本
+- Maven 3.9 或更高版本
+- MySQL 8.4（MySQL profile 使用；本地 H2 开发时可不安装）
 
-## Run locally
+## 本地运行
 
 ```powershell
 mvn spring-boot:run
 ```
 
-The default profile uses an in-memory H2 database. For MySQL, start the database with `docker compose up -d mysql`, then run:
+默认 profile 使用内存 H2 数据库。使用 MySQL 时，先执行 `docker compose up -d mysql` 启动数据库，再执行：
 
 ```powershell
 $env:SPRING_PROFILES_ACTIVE = "mysql"
 mvn spring-boot:run
 ```
 
-Set `CAMPUSOS_JWT_SECRET` to a Base64-encoded key of at least 32 bytes outside local development. The checked-in fallback key is only for local use.
+在本地开发之外的环境中，应将 `CAMPUSOS_JWT_SECRET` 设置为至少 32 字节的 Base64 编码密钥。仓库中的备用密钥仅用于本地开发。
 
-## API
+## API 接口
 
 - `GET /api/health`
-- `POST /api/auth/register` with `email`, `password` (8-72 characters), and `displayName`
-- `POST /api/auth/login` with `email` and `password`
-- `GET /api/users/me` with `Authorization: Bearer <accessToken>`
+- `POST /api/auth/register`：参数为 `email`、`password`（8-72 个字符）和 `displayName`
+- `POST /api/auth/login`：参数为 `email` 和 `password`
+- `GET /api/users/me`：请求头使用 `Authorization: Bearer <accessToken>`
 
-## Verify
+## 验证
 
 ```powershell
 mvn test
 ```
 
-The API uses camelCase JSON fields. Password hashes are BCrypt encoded and never included in response DTOs.
+API 使用 camelCase JSON 字段。密码哈希经过 BCrypt 编码，并且不会出现在响应 DTO 中。
 
-## T07-T24 capability map
+## T07-T24 能力清单
 
-| Tasks | Delivered capability |
+| 任务 | 已交付能力 |
 | --- | --- |
-| T07-T10 | Knowledge documents, tags, multipart upload, local/MinIO storage, ranked database search with optional Elasticsearch health probe |
-| T11-T12 | Research projects, job descriptions, interviews, and versioned resumes |
-| T13-T17 | Typed AI task API, study summary, JD analysis, resume optimization, Agent Researcher SSE adapter |
-| T18 | Cache Aside service with Redis and an in-process fallback; project list caching and invalidation |
-| T19-T20 | Persisted AI task state machine, async Worker, RabbitMQ consumer switch, binary document processing state flow |
-| T21-T22 | Redis-backed AI rate limit, atomic counters, and JDBC batch event writes |
-| T23-T24 | Docker Compose infrastructure, non-root application image, log rotation, health/metrics endpoints, interview docs |
+| T07-T10 | 知识文档、标签、multipart 上传、本地/MinIO 存储、带可选 Elasticsearch 健康探测的数据库排序搜索 |
+| T11-T12 | 研究项目、职位描述、面试记录和版本化简历 |
+| T13-T17 | 类型化 AI 任务 API、学习总结、JD 分析、简历优化、Agent Researcher SSE 适配器 |
+| T18 | 使用 Redis 的 Cache Aside 服务和进程内备用方案；项目列表缓存与失效 |
+| T19-T20 | 持久化 AI 任务状态机、异步 Worker、RabbitMQ 消费者开关、二进制文档处理状态流转 |
+| T21-T22 | 基于 Redis 的 AI 限流、原子计数器和 JDBC 批量事件写入 |
+| T23-T24 | Docker Compose 基础设施、非 root 应用镜像、日志轮转、健康检查/指标接口、面试文档 |
 
-## AI task flow
+## AI 任务流程
 
 ```text
 POST /api/ai/tasks
@@ -79,9 +79,9 @@ POST /api/ai/tasks
        ai_tasks: SUCCEEDED / FAILED
 ```
 
-The default local profile is self-contained. Set `AGENT_RESEARCHER_URL` to the Agent Researcher API to switch from the deterministic fallback to the real SSE adapter. Set `CAMPUSOS_RABBITMQ_ENABLED=true` only when RabbitMQ is available.
+默认本地 profile 可以独立运行。设置 `AGENT_RESEARCHER_URL` 指向 Agent Researcher API 后，会从确定性备用实现切换到真实 SSE 适配器。只有在 RabbitMQ 可用时，才设置 `CAMPUSOS_RABBITMQ_ENABLED=true`。
 
-## Docker deployment and operations
+## Docker 部署与运维
 
 ```powershell
 docker compose up --build -d
@@ -89,8 +89,8 @@ docker compose ps
 docker compose logs -f app
 ```
 
-The stack starts MySQL, Redis, RabbitMQ, MinIO, Elasticsearch, and the API. Readiness endpoints are `/api/health` and `/actuator/health`; container logs use a three-file, 10 MB rotation policy. For local development without the full stack, keep the default H2/local-storage profile.
+该服务栈会启动 MySQL、Redis、RabbitMQ、MinIO、Elasticsearch 和 API。就绪接口为 `/api/health` 和 `/actuator/health`；容器日志采用最多 3 个文件、每个文件 10 MB 的轮转策略。如果不启动完整服务栈进行本地开发，请保留默认的 H2/本地存储 profile。
 
-## Interview evidence
+## 面试材料
 
-See [docs/INTERVIEW_PREPARATION.md](docs/INTERVIEW_PREPARATION.md) for design answers and [docs/RESUME_PROJECT.md](docs/RESUME_PROJECT.md) for concise resume wording.
+设计问题参考 [docs/INTERVIEW_PREPARATION.md](docs/INTERVIEW_PREPARATION.md)，简历精简表述参考 [docs/RESUME_PROJECT.md](docs/RESUME_PROJECT.md)。
