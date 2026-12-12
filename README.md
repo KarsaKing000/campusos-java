@@ -57,7 +57,7 @@ API 使用 camelCase JSON 字段。密码哈希经过 BCrypt 编码，并且不�
 | T18 | 使用 Redis 的 Cache Aside 服务和进程内备用方案；项目列表缓存与失效 |
 | T19-T20 | 持久化 AI 任务状态机、异步 Worker、RabbitMQ 消费者开关、二进制文档处理状态流转 |
 | T21-T22 | 基于 Redis 的 AI 限流、原子计数器和 JDBC 批量事件写入 |
-| T23-T24 | Docker Compose 基础设施、非 root 应用镜像、日志轮转、健康检查/指标接口、面试文档 |
+| T23-T24 | Docker Compose 基础设施、非 root 应用镜像、日志轮转、健康检查/指标接口 |
 
 ## AI 任务流程
 
@@ -90,7 +90,3 @@ docker compose logs -f app
 ```
 
 该服务栈会启动 MySQL、Redis、RabbitMQ、MinIO、Elasticsearch 和 API。就绪接口为 `/api/health` 和 `/actuator/health`；容器日志采用最多 3 个文件、每个文件 10 MB 的轮转策略。如果不启动完整服务栈进行本地开发，请保留默认的 H2/本地存储 profile。
-
-## 面试材料
-
-设计问题参考 [docs/INTERVIEW_PREPARATION.md](docs/INTERVIEW_PREPARATION.md)，简历精简表述参考 [docs/RESUME_PROJECT.md](docs/RESUME_PROJECT.md)。

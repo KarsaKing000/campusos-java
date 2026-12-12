@@ -17,4 +17,4 @@
 | T21 | `AiRateLimitFilter` | 达到配置窗口配额后返回 429 |
 | T22 | Redis 计数器和 JDBC `batchUpdate` | 计数接口和 `counter_events` 批量插入 |
 | T23 | `Dockerfile`、`docker-compose.yml`、Actuator | Compose 服务和健康接口 |
-| T24 | README、面试文档、简历文档 | 面试演示流程和运行手册 |
+| T24 | README、部署配置与运行手册 | `docker compose up` 启动、健康检查与日志轮转 |
